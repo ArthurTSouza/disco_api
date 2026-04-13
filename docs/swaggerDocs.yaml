@@ -1,0 +1,86 @@
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Definição do Modelo de Usuário
+    User:
+      type: object
+      properties:
+        name: { type: string }
+        email: { type: string }
+        password: { type: string, format: password }
+
+    # Definição do Modelo de Disco (com os aninhados que você criou)
+    Disco:
+      type: object
+      properties:
+        name: { type: string }
+        year: { type: integer }
+        price: { type: number }
+        artista:
+          type: object
+          properties:
+            name: { type: string }
+            country: { type: string }
+            types: { type: string }
+        faixa:
+          type: object
+          properties:
+            title: { type: string }
+            duration: { type: number }
+        preco:
+          type: object
+          properties:
+            valor: { type: number }
+            desconto: { type: number }
+
+paths:
+  /register:
+    post:
+      summary: Cadastro de novos usuários
+      tags: [Autenticação]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/User'
+      responses:
+        201:
+          description: Usuário criado
+
+  /login:
+    post:
+      summary: Login do usuário
+      tags: [Autenticação]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email: { type: string }
+                password: { type: string }
+      responses:
+        200:
+          description: Token gerado com sucesso
+
+  /discos:
+    post:
+      summary: Cadastra um novo disco
+      tags: [Discos]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Disco'
+      responses:
+        201:
+          description: Disco cadastrado
